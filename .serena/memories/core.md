@@ -1,0 +1,12 @@
+# Core
+
+Single-file reusable utility: `repo_dir_sync.py` syncs a library directory between a central lib repo and consumer repos via push/pull with full tree replace + git commits. Applications create a `sync.py` next to `repo_dir_sync.py` in the lib repo root that instantiates `LibRepo(...)` with their configuration, `add()`s `OtherRepo`s, and calls `runMain()`; run as `python sync.py <repoName> <push|pull>`.
+
+- Python 3, stdlib only; shells out to `git` (must be on PATH). No package structure, no tests, no linter/formatter, no requirements/pyproject. Task completion check: `python -m py_compile repo_dir_sync.py`; do not "test" by running push/pull against real repos without the user's consent (destructive git + filesystem operations).
+- Key classes: `LibRepo` (root = directory of `repo_dir_sync.py`; holds all configuration + registered `OtherRepo`s) and `OtherRepo` (per-consumer-repo sync logic; methods receive the `LibRepo` as parameter for configuration access).
+- Configuration = `LibRepo.__init__` params: `lib_directory` (path relative to lib repo root), `lib_name`, ignore lists (default empty), `remove_repo_name_from_sync_commit_message_on_push`. Stored as camelCase attrs (`libDirectory`, ...); sync commit message = `libRepo.syncCommitMessage`.
+- Ignored-path semantics: all ignore paths/globs are relative to the library directory itself (no prefix). `prepare_restoration_of_ignored_files`/`restore_ignored_files` take the path to the concrete library directory instance (`libPath` on pull; `pathToLibInThisRepo` on push), chdir into it, and keep the `.syncBackup` dir in its *parent* (it would be deleted mid-sync if inside). The library directory's name/nesting in other repos need not match `lib_directory`.
+- Sync state = `.syncCommitId.remote` / `.syncCommitId.this` files inside the consumer repo's lib directory. Tree is deleted and re-copied with `shutil`, then committed; interactive y/n prompts before destructive steps.
+- Heavy use of `os.chdir` for git operations — functions change cwd and mostly restore it, but `pull`/`push` do not; be careful when refactoring.
+- Style: camelCase functions/methods/attrs dominate; newer helpers and constructor params use snake_case — mixed style accepted, match surrounding code. reST `:param:` docstrings; `%`-formatting and f-strings both in use.
+- Windows dev system: use `python` (not `python3`); PowerShell-compatible shell utils (`dir`, `Select-String`/`findstr`).
