@@ -1,4 +1,14 @@
 # -*- coding: utf-8 -*-
+"""
+repo-dir-sync: synchronises a library directory between a central library repository and
+other repositories that embed a copy of it.
+
+Version: 1.0.0
+
+NOTE: Since copies of this file are distributed across library repositories, the version
+number above must be incremented with every modification of this file, such that copies
+can be compared and the most recent one can be identified.
+"""
 import glob
 import os
 import shutil
