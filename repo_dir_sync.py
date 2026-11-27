@@ -3,11 +3,15 @@
 repo-dir-sync: synchronises a library directory between a central library repository and
 other repositories that embed a copy of it.
 
-Version: 1.0.0
+Version: 1.0.1
 
 NOTE: Since copies of this file are distributed across library repositories, the version
 number above must be incremented with every modification of this file, such that copies
 can be compared and the most recent one can be identified.
+
+Version history:
+1.0.1 (2026-11-27)
+  * Improve docstrings
 """
 import glob
 import os
@@ -344,7 +348,9 @@ class LibRepo:
         :param lib_directory: the path to the library directory, relative to the lib repo's root
         :param lib_name: the name of the library (used in sync commit messages)
         :param ignored_directories: directories in which existing files will be restored via 'git checkout'
-            on pull/push, but new files will be added
+            on pull/push, but new files will be added, such that if a file is added to an ignored directory in the lib repo,
+            it will be copied to the other repo on push, while changes to files in these directories will never be copied
+            to the lib repo on pull.
         :param fully_ignored_versioned_directories: directories which will be fully restored to their original
             state after push/pull via git checkout
         :param fully_ignored_unversioned_directories: directories which will be backed up and restored to their
