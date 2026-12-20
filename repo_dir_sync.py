@@ -3,15 +3,18 @@
 repo-dir-sync: synchronises a library directory between a central library repository and
 other repositories that embed a copy of it.
 
-Version: 1.0.1
+Version: 1.0.2
+
+Changelog:
+
+1.0.2 (2026-12-20)
+  * Allow non-existent other repo directories to be skipped instead of raising an error
+1.0.1 (2026-11-27)
+  * Improve docstrings
 
 NOTE: Since copies of this file are distributed across library repositories, the version
 number above must be incremented with every modification of this file, such that copies
 can be compared and the most recent one can be identified.
-
-Version history:
-1.0.1 (2026-11-27)
-  * Improve docstrings
 """
 import glob
 import os
@@ -88,10 +91,11 @@ class OtherRepo:
             nesting within the repo need not match the lib repo's `lib_directory`
         """
         self.pathToLibInThisRepo = os.path.abspath(path_to_lib)
-        if not os.path.exists(self.pathToLibInThisRepo):
-            raise ValueError(f"Repository directory '{self.pathToLibInThisRepo}' does not exist")
         self.name = name
         self.branch = branch
+
+    def exists(self):
+        return os.path.exists(self.pathToLibInThisRepo)
 
     def isSyncEstablished(self):
         return os.path.exists(os.path.join(self.pathToLibInThisRepo, self.SYNC_COMMIT_ID_FILE_LIB_REPO))
@@ -373,6 +377,9 @@ class LibRepo:
         self.otherRepos: List[OtherRepo] = []
 
     def add(self, repo: OtherRepo):
+        if not repo.exists():
+            print(f"{repo.name} skipped: Directory '{repo.pathToLibInThisRepo}' does not exist\n")
+            return
         self.otherRepos.append(repo)
 
     def runMain(self):
